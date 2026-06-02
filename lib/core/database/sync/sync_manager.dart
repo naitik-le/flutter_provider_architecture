@@ -23,7 +23,7 @@ class SyncManager {
   void _onNetworkStateChanged() {
     if (_connectivity.isConnected) {
       AppLogger.info(
-          '🌐 Internet restored! Triggering offline sync task replay...');
+          '🌐 Internet restored! Triggering offline sync task replay...',);
       processQueue();
     }
   }
@@ -47,7 +47,7 @@ class SyncManager {
     await _saveQueue(queue);
 
     AppLogger.info(
-        '📥 Request added to offline sync queue [${task.method} ${task.url}]');
+        '📥 Request added to offline sync queue [${task.method} ${task.url}]',);
 
     if (_connectivity.isConnected) {
       processQueue();
@@ -82,17 +82,17 @@ class SyncManager {
           if (updatedTask.retryCount < 5) {
             failedTasks.add(updatedTask);
             AppLogger.warning(
-                '⚠️ Replay failed. Task scheduled for retry [Attempts: ${updatedTask.retryCount}]');
+                '⚠️ Replay failed. Task scheduled for retry [Attempts: ${updatedTask.retryCount}]',);
           } else {
             AppLogger.error(
-                '❌ Task exceeded max retries. Dropping: ${task.url}');
+                '❌ Task exceeded max retries. Dropping: ${task.url}',);
           }
         }
       }
 
       await _saveQueue(failedTasks);
       AppLogger.info(
-          '✅ Offline sync queue processing completed. Remaining tasks: ${failedTasks.length}');
+          '✅ Offline sync queue processing completed. Remaining tasks: ${failedTasks.length}',);
     } catch (e) {
       AppLogger.error('Error processing sync queue', error: e);
     } finally {
@@ -122,7 +122,7 @@ class SyncManager {
     } catch (e) {
       AppLogger.warning(
           'Offline sync replay failed for [${task.method} ${task.url}]',
-          tag: e.toString());
+          tag: e.toString(),);
       return false;
     }
   }

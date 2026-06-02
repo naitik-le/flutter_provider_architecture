@@ -72,7 +72,7 @@ class SocialLoginButton extends StatelessWidget {
         break;
     }
 
-    return SizedBox(
+    return CustomSizedBox(
       width: width,
       height: height,
       child: OutlinedButton.icon(
@@ -84,6 +84,7 @@ class SocialLoginButton extends StatelessWidget {
             color: textColor,
             fontSize: 15.0,
             fontWeight: FontWeight.w600,
+            inherit: false,
           ),
         ),
         style: OutlinedButton.styleFrom(
@@ -96,7 +97,7 @@ class SocialLoginButton extends StatelessWidget {
             borderRadius: AppRadius.borderRadiusMd,
           ),
           elevation: 0.0,
-          padding: const EdgeInsets.symmetric(horizontal: AppSpacing.md),
+          padding: AppSpacing.horizMd,
         ),
       ),
     );

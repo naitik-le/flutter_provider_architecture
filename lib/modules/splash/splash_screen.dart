@@ -1,5 +1,4 @@
 import 'package:flutter/material.dart';
-import 'package:flutter_provider_architecture/core/theme/app_colors.dart';
 import 'package:flutter_provider_architecture/core/utils/app_logger.dart';
 import 'package:flutter_provider_architecture/modules/auth/provider/auth_provider.dart';
 import 'package:flutter_provider_architecture/routes/app_routes.dart';

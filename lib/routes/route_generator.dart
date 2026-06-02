@@ -7,7 +7,7 @@ import 'package:flutter_provider_architecture/modules/dashboard/screens/dashboar
 import 'package:flutter_provider_architecture/modules/dashboard/screens/book_reader_screen.dart';
 import 'package:flutter_provider_architecture/modules/profile/screens/profile_screen.dart';
 import 'package:flutter_provider_architecture/modules/profile/screens/edit_profile_screen.dart';
-import 'package:flutter_provider_architecture/modules/settings/screens/settings_screen.dart';
+
 import 'package:flutter_provider_architecture/modules/splash/splash_screen.dart';
 import 'package:flutter_provider_architecture/routes/app_routes.dart';
 
@@ -39,8 +39,7 @@ class RouteGenerator {
         return _buildRoute(const ProfileScreen(), settings);
       case Routes.editProfile:
         return _buildRoute(const EditProfileScreen(), settings);
-      case Routes.settings:
-        return _buildRoute(const SettingsScreen(), settings);
+
       case Routes.bookReader:
         final args = settings.arguments as Map<String, dynamic>;
         return _buildRoute(

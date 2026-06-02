@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_provider_architecture/core/extensions/context_extensions.dart';
 import 'package:flutter_provider_architecture/core/theme/app_colors.dart';
 import 'package:flutter_provider_architecture/core/theme/app_spacing.dart';
-import 'package:flutter_provider_architecture/core/utils/device_helper.dart';
 import 'package:flutter_provider_architecture/core/utils/snackbar_helper.dart';
 import 'package:flutter_provider_architecture/modules/auth/provider/auth_provider.dart';
 import 'package:flutter_provider_architecture/routes/app_routes.dart';
@@ -32,7 +32,7 @@ class _ForgotPasswordScreenState extends State<ForgotPasswordScreen> {
   Future<void> _handleForgotPassword() async {
     if (!(_formKey.currentState?.validate() ?? false)) return;
 
-    DeviceHelper.hideKeyboard(context);
+    context.unfocus();
     final auth = context.read<AuthProvider>();
 
     final success = await auth.forgotPassword(

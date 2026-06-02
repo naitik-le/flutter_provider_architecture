@@ -131,3 +131,23 @@ class AppColors {
     end: Alignment.bottomCenter,
   );
 }
+
+/// Extension to automatically adjust dynamic colors for optimal readability.
+extension ColorReadableExtension on Color {
+  /// Adjusts the color's lightness to guarantee excellent contrast in both themes.
+  Color ensureReadable({required bool isDark}) {
+    final hsl = HSLColor.fromColor(this);
+    if (isDark) {
+      // In dark mode: ensure lightness is at least 65% for readable pastel/light tones
+      if (hsl.lightness < 0.65) {
+        return hsl.withLightness(0.65).toColor();
+      }
+    } else {
+      // In light mode: ensure lightness is at most 40% for strong, dark readable text/borders
+      if (hsl.lightness > 0.40) {
+        return hsl.withLightness(0.40).toColor();
+      }
+    }
+    return this;
+  }
+}

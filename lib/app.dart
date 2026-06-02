@@ -6,15 +6,13 @@ import 'package:flutter_provider_architecture/core/providers/connectivity_provid
 import 'package:flutter_provider_architecture/core/providers/theme_provider.dart';
 import 'package:flutter_provider_architecture/core/services/navigation_service.dart';
 import 'package:flutter_provider_architecture/core/theme/app_colors.dart';
+import 'package:flutter_provider_architecture/core/theme/app_spacing.dart';
 import 'package:flutter_provider_architecture/core/theme/app_text_styles.dart';
 import 'package:flutter_provider_architecture/core/theme/app_theme.dart';
 import 'package:flutter_provider_architecture/routes/app_routes.dart';
 import 'package:flutter_provider_architecture/routes/route_generator.dart';
-import 'package:flutter_provider_architecture/shared/enums/auth_status.dart';
 import 'package:flutter_provider_architecture/widgets/state/no_internet_widget.dart';
 import 'package:provider/provider.dart';
-
-import 'modules/auth/provider/auth_provider.dart';
 
 /// Root application widget.
 ///
@@ -30,8 +28,8 @@ class App extends StatelessWidget {
   Widget build(BuildContext context) {
     return MultiProvider(
       providers: AppProviders.providers,
-      child: Consumer2<ThemeProvider, AuthProvider>(
-        builder: (context, themeProvider, authProvider, _) {
+      child: Consumer<ThemeProvider>(
+        builder: (context, themeProvider, _) {
           return MaterialApp(
             navigatorKey: getIt<NavigationService>().navigatorKey,
             title: 'Flutter Provider Architecture',
@@ -75,8 +73,7 @@ class _ConnectivityOverlay extends StatefulWidget {
   State<_ConnectivityOverlay> createState() => _ConnectivityOverlayState();
 }
 
-class _ConnectivityOverlayState extends State<_ConnectivityOverlay>
-    with SingleTickerProviderStateMixin {
+class _ConnectivityOverlayState extends State<_ConnectivityOverlay> with SingleTickerProviderStateMixin {
   late final AnimationController _animController;
   late final Animation<Offset> _slideAnimation;
 
@@ -162,7 +159,13 @@ class _ConnectivityOverlayState extends State<_ConnectivityOverlay>
                       child: child,
                     );
                   },
-                  child: const NoInternetWidget(compact: false),
+                  child: NoInternetWidget(
+                    compact: false,
+                    onRetry: () async {
+                      await connectivity.checkConnectivity();
+                      connectivity.setConnected(true);
+                    },
+                  ),
                 ),
               ),
 
@@ -192,38 +195,48 @@ class _BackOnlineBanner extends StatelessWidget {
   Widget build(BuildContext context) {
     return SafeArea(
       bottom: false,
-      child: Container(
-        width: double.infinity,
-        margin: const EdgeInsets.symmetric(horizontal: 16, vertical: 4),
-        padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 10),
-        decoration: BoxDecoration(
-          color: AppColors.success,
-          borderRadius: BorderRadius.circular(12),
-          boxShadow: const [
-            BoxShadow(
-              color: AppColors.shadow,
-              blurRadius: 12,
-              offset: Offset(0, 4),
-            ),
-          ],
+      child: CustomPadding(
+        padding: const EdgeInsets.symmetric(
+          horizontal: AppSpacing.md,
+          vertical: AppSpacing.xxs,
         ),
-        child: Row(
-          mainAxisAlignment: MainAxisAlignment.center,
-          children: [
-            const Icon(
-              Icons.wifi_rounded,
-              color: AppColors.textOnPrimary,
-              size: 16,
-            ),
-            const SizedBox(width: 8),
-            Text(
-              'Back online',
-              style: AppTextStyles.labelMedium.copyWith(
-                color: AppColors.textOnPrimary,
-                fontWeight: FontWeight.w600,
+        child: Container(
+          width: double.infinity,
+          decoration: BoxDecoration(
+            color: AppColors.success,
+            borderRadius: BorderRadius.circular(12),
+            boxShadow: const [
+              BoxShadow(
+                color: AppColors.shadow,
+                blurRadius: 12,
+                offset: Offset(0, 4),
               ),
+            ],
+          ),
+          child: CustomPadding(
+            padding: const EdgeInsets.symmetric(
+              horizontal: AppSpacing.md,
+              vertical: 10.0,
             ),
-          ],
+            child: Row(
+              mainAxisAlignment: MainAxisAlignment.center,
+              children: [
+                const Icon(
+                  Icons.wifi_rounded,
+                  color: AppColors.textOnPrimary,
+                  size: 16,
+                ),
+                const CustomSizedBox.hXs(),
+                Text(
+                  'Back online',
+                  style: AppTextStyles.labelMedium.copyWith(
+                    color: AppColors.textOnPrimary,
+                    fontWeight: FontWeight.w600,
+                  ),
+                ),
+              ],
+            ),
+          ),
         ),
       ),
     );

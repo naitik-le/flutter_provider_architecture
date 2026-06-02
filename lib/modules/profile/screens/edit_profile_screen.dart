@@ -38,12 +38,12 @@ class _EditProfileScreenState extends State<EditProfileScreen> {
       backgroundColor: isDark ? AppColors.darkBackground : Colors.white,
       appBar: AppBar(title: const Text('Edit Profile')),
       body: SingleChildScrollView(
-        padding: const EdgeInsets.all(AppSpacing.pagePaddingHorizontal),
+        padding: AppSpacing.pagePaddingAll,
         child: Form(
           key: _formKey,
           child: Column(
             children: [
-              const SizedBox(height: AppSpacing.lg),
+              AppSpacing.vLg,
               CustomTextField(
                 controller: _nameController,
                 label: 'Full Name',
@@ -52,19 +52,19 @@ class _EditProfileScreenState extends State<EditProfileScreen> {
                 validator: (val) =>
                     (val?.isEmpty ?? true) ? 'Name is required' : null,
               ),
-              const SizedBox(height: AppSpacing.fieldGap),
+              AppSpacing.vFieldGap,
               EmailField(
                 controller: _emailController,
                 label: 'Email',
                 hint: 'Enter your email',
               ),
-              const SizedBox(height: AppSpacing.fieldGap),
+              AppSpacing.vFieldGap,
               PhoneField(
                 controller: _phoneController,
                 label: 'Phone',
                 hint: 'Enter your phone number',
               ),
-              const SizedBox(height: AppSpacing.xl),
+              AppSpacing.vXl,
               CustomButton(
                 text: 'Save Changes',
                 onPressed: () {

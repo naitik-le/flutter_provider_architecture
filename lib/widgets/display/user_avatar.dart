@@ -1,5 +1,5 @@
-import 'package:cached_network_image/cached_network_image.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter_provider_architecture/widgets/display/app_network_image.dart';
 import 'package:flutter_provider_architecture/core/theme/app_colors.dart';
 
 /// Reusable premium circular user avatar with fallbacks.
@@ -32,15 +32,15 @@ class UserAvatar extends StatelessWidget {
       backgroundColor: AppColors.primaryContainer,
       child: imageUrl != null && imageUrl!.trim().isNotEmpty
           ? ClipOval(
-              child: CachedNetworkImage(
+              child: AppNetworkImage(
                 imageUrl: imageUrl!,
                 width: radius * 2,
                 height: radius * 2,
                 fit: BoxFit.cover,
-                placeholder: (context, url) => const CircularProgressIndicator(
+                placeholder: const CircularProgressIndicator(
                   strokeWidth: 2.0,
                 ),
-                errorWidget: (context, url, err) => _buildInitials(initials),
+                errorWidget: _buildInitials(initials),
               ),
             )
           : _buildInitials(initials),

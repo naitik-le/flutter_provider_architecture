@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_provider_architecture/core/extensions/context_extensions.dart';
 import 'package:flutter_provider_architecture/core/theme/app_colors.dart';
 
 /// Reusable premium toggle switch widget with animations.
@@ -32,14 +33,7 @@ class CustomSwitch extends StatelessWidget {
         child: Row(
           mainAxisAlignment: MainAxisAlignment.spaceBetween,
           children: [
-            Text(
-              label,
-              style: TextStyle(
-                color: isDark ? Colors.white : AppColors.textPrimary,
-                fontSize: 15.0,
-                fontWeight: FontWeight.w500,
-              ),
-            ),
+            Text(label, style: context.textTheme.titleSmall),
             GestureDetector(
               onTap: () => onChanged(!value),
               child: AnimatedContainer(
@@ -49,15 +43,12 @@ class CustomSwitch extends StatelessWidget {
                 height: 24.0,
                 decoration: BoxDecoration(
                   borderRadius: BorderRadius.circular(12.0),
-                  color: value
-                      ? AppColors.primary
-                      : (isDark ? Colors.white24 : Colors.black12),
+                  color: value ? AppColors.primary : (isDark ? Colors.white24 : Colors.black12),
                 ),
                 child: AnimatedAlign(
                   duration: const Duration(milliseconds: 200),
                   curve: Curves.easeInOut,
-                  alignment:
-                      value ? Alignment.centerRight : Alignment.centerLeft,
+                  alignment: value ? Alignment.centerRight : Alignment.centerLeft,
                   child: Padding(
                     padding: const EdgeInsets.symmetric(horizontal: 2.0),
                     child: Container(

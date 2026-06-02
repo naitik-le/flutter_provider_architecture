@@ -1,4 +1,8 @@
+import 'dart:io';
+
 import 'package:dio/dio.dart';
+import 'package:flutter/foundation.dart' show kIsWeb;
+import 'package:flutter_provider_architecture/core/config/app_config.dart';
 import 'package:flutter_provider_architecture/core/constants/storage_keys.dart';
 import 'package:flutter_provider_architecture/core/storage/secure_storage_service.dart';
 import 'package:get_it/get_it.dart';
@@ -27,6 +31,14 @@ class AuthInterceptor extends Interceptor {
       // Only attach Authorization token for requests targeting our own API base URL
       final isSelfRequest = options.path.startsWith('/') ||
           options.path.startsWith(options.baseUrl);
+
+      if (isSelfRequest) {
+        if (!kIsWeb) {
+          options.headers['X-Platform'] =
+              Platform.isAndroid ? 'android' : 'ios';
+        }
+        options.headers['x-api-key'] = AppConfig.instance.apiKey;
+      }
 
       if (token != null &&
           token.isNotEmpty &&

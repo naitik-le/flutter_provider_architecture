@@ -1,12 +1,23 @@
+import 'package:easy_localization/easy_localization.dart';
 import 'package:flutter/material.dart';
-import 'package:flutter_provider_architecture/core/extensions/context_extensions.dart';
+import 'package:flutter_provider_architecture/core/localization/app_languages.dart';
+import 'package:flutter_provider_architecture/core/localization/language_provider.dart';
+import 'package:flutter_provider_architecture/core/providers/theme_provider.dart';
 import 'package:flutter_provider_architecture/core/theme/app_colors.dart';
 import 'package:flutter_provider_architecture/core/theme/app_radius.dart';
 import 'package:flutter_provider_architecture/core/theme/app_spacing.dart';
+import 'package:flutter_provider_architecture/modules/profile/widgets/logout_button.dart';
+import 'package:flutter_provider_architecture/modules/profile/widgets/profile_header.dart';
 import 'package:flutter_provider_architecture/routes/app_routes.dart';
-import 'package:flutter_provider_architecture/widgets/display/user_avatar.dart';
+import 'package:flutter_provider_architecture/widgets/display/option_tile.dart';
+import 'package:flutter_provider_architecture/widgets/display/section_title.dart';
+import 'package:flutter_provider_architecture/widgets/selection/switch_tile.dart';
+import 'package:provider/provider.dart';
 
-/// Profile screen showing user info and stats.
+/// Unified Profile & Settings screen.
+///
+/// Combines user profile info, appearance settings, language preferences,
+/// general options, and logout into a single cohesive experience.
 class ProfileScreen extends StatelessWidget {
   /// Constructor.
   const ProfileScreen({super.key});
@@ -16,118 +27,171 @@ class ProfileScreen extends StatelessWidget {
     final isDark = Theme.of(context).brightness == Brightness.dark;
 
     return Scaffold(
-      backgroundColor: isDark ? AppColors.darkBackground : Colors.white,
+      backgroundColor: isDark ? AppColors.darkBackground : AppColors.background,
       appBar: AppBar(
         title: const Text('Profile'),
-        actions: [
-          IconButton(
-            icon: const Icon(Icons.edit_outlined),
-            onPressed: () => Navigator.pushNamed(context, Routes.editProfile),
-          ),
-        ],
       ),
-      body: SingleChildScrollView(
-        padding: const EdgeInsets.all(AppSpacing.pagePaddingHorizontal),
-        child: Column(
-          children: [
-            const SizedBox(height: AppSpacing.md),
+      body: ListView(
+        padding: AppSpacing.pagePaddingHV,
+        children: [
+          // ── User Profile Header ──
+          const ProfileHeader(),
+          const CustomSizedBox.vSectionGap(),
 
-            // ── Avatar ──
-            const UserAvatar(
-              name: 'John Doe',
-              radius: 50.0,
-            ),
-            const SizedBox(height: AppSpacing.md),
+          // ── Account Section ──
+          const SectionTitle(title: 'Account'),
+          const CustomSizedBox.vSm(),
+          OptionTile(
+            icon: Icons.person_outline,
+            title: 'Personal Information',
+            onTap: () => Navigator.pushNamed(context, Routes.editProfile),
+          ),
+          OptionTile(
+            icon: Icons.security_outlined,
+            title: 'Security',
+            onTap: () {},
+          ),
+          const CustomSizedBox.vSectionGap(),
 
-            Text(
-              'John Doe',
-              style: context.textTheme.titleLarge?.copyWith(
-                fontWeight: FontWeight.w700,
-              ),
-            ),
-            const SizedBox(height: AppSpacing.xxs),
-            Text(
-              'john.doe@example.com',
-              style: context.textTheme.bodyMedium?.copyWith(
-                color: AppColors.textSecondary,
-              ),
-            ),
-            const SizedBox(height: AppSpacing.sectionGap),
+          // ── Appearance Section ──
+          const SectionTitle(title: 'Appearance'),
+          const CustomSizedBox.vSm(),
+          Consumer<ThemeProvider>(
+            builder: (context, themeProvider, _) {
+              return SwitchTile(
+                icon: Icons.dark_mode_outlined,
+                label: 'Dark Mode',
+                value: themeProvider.isDarkMode,
+                onChanged: (_) => themeProvider.toggleTheme(),
+              );
+            },
+          ),
+          Consumer<ThemeProvider>(
+            builder: (context, themeProvider, _) {
+              return SwitchTile(
+                icon: Icons.brightness_auto_outlined,
+                label: 'System Theme',
+                value: themeProvider.isSystemTheme,
+                onChanged: (value) {
+                  themeProvider.setThemeMode(
+                    value ? ThemeMode.system : ThemeMode.light,
+                  );
+                },
+              );
+            },
+          ),
+          const CustomSizedBox.vSectionGap(),
 
-            // ── Profile Options ──
-            _ProfileOption(
-              icon: Icons.person_outline,
-              title: 'Personal Information',
-              onTap: () {},
-            ),
-            _ProfileOption(
-              icon: Icons.notifications_outlined,
-              title: 'Notifications',
-              onTap: () {},
-            ),
-            _ProfileOption(
-              icon: Icons.security_outlined,
-              title: 'Security',
-              onTap: () {},
-            ),
-            _ProfileOption(
-              icon: Icons.help_outline,
-              title: 'Help & Support',
-              onTap: () {},
-            ),
-            _ProfileOption(
-              icon: Icons.info_outline,
-              title: 'About',
-              onTap: () {},
-            ),
-          ],
-        ),
+          // ── Language Section ──
+          const SectionTitle(title: 'Language'),
+          const CustomSizedBox.vSm(),
+          Consumer<LanguageProvider>(
+            builder: (context, langProvider, _) {
+              return OptionTile(
+                icon: Icons.language,
+                title: 'Language',
+                subtitle: langProvider.currentLanguageName,
+                onTap: () => _showLanguagePicker(context, langProvider, isDark),
+              );
+            },
+          ),
+          const CustomSizedBox.vSectionGap(),
+
+          // ── General Section ──
+          const SectionTitle(title: 'General'),
+          const CustomSizedBox.vSm(),
+          OptionTile(
+            icon: Icons.notifications_outlined,
+            title: 'Notifications',
+            onTap: () {},
+          ),
+          OptionTile(
+            icon: Icons.privacy_tip_outlined,
+            title: 'Privacy Policy',
+            onTap: () {},
+          ),
+          OptionTile(
+            icon: Icons.description_outlined,
+            title: 'Terms of Service',
+            onTap: () {},
+          ),
+          const CustomSizedBox.vSectionGap(),
+
+          // ── About Section ──
+          const SectionTitle(title: 'About'),
+          const CustomSizedBox.vSm(),
+          OptionTile(
+            icon: Icons.help_outline,
+            title: 'Help & Support',
+            onTap: () {},
+          ),
+          const OptionTile(
+            icon: Icons.info_outline,
+            title: 'App Version',
+            subtitle: '1.0.0 (Build 1)',
+          ),
+          const CustomSizedBox.vSectionGap(),
+
+          // ── Logout ──
+          const LogoutButton(),
+          const CustomSizedBox.vXl(),
+        ],
       ),
     );
   }
-}
 
-class _ProfileOption extends StatelessWidget {
-  const _ProfileOption({
-    required this.icon,
-    required this.title,
-    required this.onTap,
-  });
+  void _showLanguagePicker(
+    BuildContext context,
+    LanguageProvider langProvider,
+    bool isDark,
+  ) {
+    showModalBottomSheet(
+      context: context,
+      backgroundColor: isDark ? AppColors.darkBackground : AppColors.background,
+      builder: (context) {
+        return SafeArea(
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              const CustomSizedBox.vMd(),
+              Container(
+                width: 40,
+                height: 4,
+                decoration: BoxDecoration(
+                  color: AppColors.textTertiary,
+                  borderRadius: AppRadius.borderRadiusCircular,
+                ),
+              ),
+              const CustomSizedBox.vMd(),
+              Text(
+                'Select Language',
+                style: Theme.of(context).textTheme.titleMedium,
+              ),
+              const CustomSizedBox.vMd(),
+              ...AppLanguages.supportedLocales.map((locale) {
+                final isSelected = langProvider.currentLocale.languageCode == locale.languageCode;
+                final flag = locale.languageCode == 'en' ? '🇺🇸' : '🇮🇳';
 
-  final IconData icon;
-  final String title;
-  final VoidCallback onTap;
-
-  @override
-  Widget build(BuildContext context) {
-    final isDark = Theme.of(context).brightness == Brightness.dark;
-
-    return Container(
-      margin: const EdgeInsets.only(bottom: AppSpacing.xs),
-      decoration: BoxDecoration(
-        color: isDark ? AppColors.darkCardBackground : Colors.white,
-        borderRadius: AppRadius.borderRadiusSm,
-        border: Border.all(
-          color: isDark ? AppColors.darkBorder : AppColors.border,
-        ),
-      ),
-      child: ListTile(
-        leading: Container(
-          padding: const EdgeInsets.all(8),
-          decoration: BoxDecoration(
-            color: AppColors.primaryContainer,
-            borderRadius: AppRadius.borderRadiusSm,
+                return ListTile(
+                  title: Text(AppLanguages.languageNames[locale] ?? 'Unknown'),
+                  leading: Text(flag, style: const TextStyle(fontSize: 24)),
+                  trailing: isSelected ? const Icon(Icons.check, color: AppColors.primary) : null,
+                  onTap: () async {
+                    await langProvider.changeLanguage(locale);
+                    if (context.mounted) {
+                      await context.setLocale(locale);
+                      if (context.mounted) {
+                        Navigator.pop(context);
+                      }
+                    }
+                  },
+                );
+              }),
+              const CustomSizedBox.vLg(),
+            ],
           ),
-          child: Icon(icon, color: AppColors.primary, size: 20),
-        ),
-        title: Text(title, style: context.textTheme.titleSmall),
-        trailing:
-            const Icon(Icons.chevron_right, color: AppColors.textTertiary),
-        onTap: onTap,
-        shape: RoundedRectangleBorder(
-          borderRadius: AppRadius.borderRadiusSm,
-        ),
-      ),
+        );
+      },
     );
   }
 }

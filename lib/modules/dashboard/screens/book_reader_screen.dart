@@ -1,4 +1,6 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_provider_architecture/widgets/display/app_network_image.dart';
+import 'package:flutter_provider_architecture/core/extensions/context_extensions.dart';
 import 'package:flutter_provider_architecture/core/theme/app_colors.dart';
 import 'package:flutter_provider_architecture/core/theme/app_radius.dart';
 import 'package:flutter_provider_architecture/core/theme/app_spacing.dart';
@@ -68,7 +70,8 @@ class _BookReaderScreenState extends State<BookReaderScreen> {
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
     final isDark = theme.brightness == Brightness.dark;
-    final accentColor = widget.coverColor ?? AppColors.primary;
+    final rawAccentColor = widget.coverColor ?? AppColors.primary;
+    final accentColor = rawAccentColor.ensureReadable(isDark: isDark);
 
     return Scaffold(
       backgroundColor: isDark ? AppColors.darkSurface : AppColors.warmSurface,
@@ -77,7 +80,11 @@ class _BookReaderScreenState extends State<BookReaderScreen> {
         elevation: 0,
         scrolledUnderElevation: 1,
         leading: IconButton(
-          icon: Icon(Icons.arrow_back_ios_new, color: isDark ? AppColors.darkTextPrimary : AppColors.textPrimary, size: 20),
+          icon: Icon(
+            Icons.arrow_back_ios_new,
+            color: isDark ? AppColors.darkTextPrimary : AppColors.textPrimary,
+            size: 20.sp(context),
+          ),
           onPressed: () => Navigator.of(context).pop(),
         ),
         title: Text(
@@ -115,19 +122,23 @@ class _BookReaderScreenState extends State<BookReaderScreen> {
   Widget _buildBody(BookDetailProvider provider, bool isDark, Color accentColor) {
     if (provider.isError) {
       return Center(
-        child: Padding(
-          padding: const EdgeInsets.all(AppSpacing.lg),
+        child: CustomPadding.allLg(
           child: Column(
             mainAxisAlignment: MainAxisAlignment.center,
             children: [
-              Icon(Icons.menu_book_outlined, size: 64, color: accentColor.withValues(alpha: 0.5)),
+              Icon(Icons.menu_book_outlined, size: 64.sp(context), color: accentColor.withValues(alpha: 0.5)),
               const SizedBox(height: AppSpacing.md),
-              Text('Reading Interrupted', style: AppTextStyles.headlineSmall.copyWith(color: isDark ? AppColors.darkTextPrimary : AppColors.textPrimary)),
+              Text(
+                'Reading Interrupted',
+                style: AppTextStyles.headlineSmall.copyWith(color: isDark ? AppColors.darkTextPrimary : AppColors.textPrimary),
+              ),
               const SizedBox(height: AppSpacing.sm),
               Text(
                 provider.errorMessage ?? 'An error occurred.',
                 textAlign: TextAlign.center,
-                style: AppTextStyles.bodyMedium.copyWith(color: isDark ? AppColors.darkTextSecondary : AppColors.textSecondary),
+                style: AppTextStyles.bodyMedium.copyWith(
+                  color: isDark ? AppColors.darkTextSecondary : AppColors.textSecondary,
+                ),
               ),
               const SizedBox(height: AppSpacing.lg),
               ElevatedButton.icon(
@@ -164,7 +175,7 @@ class _BookReaderScreenState extends State<BookReaderScreen> {
         children: [
           // ── Cover hero ──────────────────────────────────────────────
           _CoverHero(
-            coverUrl: book?.coverUrl ?? book?.simpleCoverUrl,
+            coverUrl: /*book?.coverUrl ?? */ book?.simpleCoverUrl,
             accentColor: accentColor,
             isDark: isDark,
             isLoading: isLoading,
@@ -254,20 +265,14 @@ class _BookReaderScreenState extends State<BookReaderScreen> {
                     spacing: AppSpacing.sm,
                     runSpacing: AppSpacing.xs,
                     children: [
-                      Wrap(
-                        spacing: AppSpacing.sm,
-                        runSpacing: AppSpacing.xs,
-                        children: [
-                          if (book?.epubUrl != null)
-                            _DownloadChip(key: const ValueKey('chip_epub'), label: 'EPUB', icon: Icons.book, color: accentColor, url: book!.epubUrl!),
-                          if (book?.pdfUrl != null)
-                            _DownloadChip(key: const ValueKey('chip_pdf'), label: 'PDF', icon: Icons.picture_as_pdf, color: accentColor, url: book!.pdfUrl!),
-                          if (book?.mobiUrl != null)
-                            _DownloadChip(key: const ValueKey('chip_mobi'), label: 'MOBI', icon: Icons.devices, color: accentColor, url: book!.mobiUrl!),
-                          if (book?.txtUrl != null)
-                            _DownloadChip(key: const ValueKey('chip_txt'), label: 'TXT', icon: Icons.text_snippet, color: accentColor, url: book!.txtUrl!),
-                        ],
-                      ),
+                      if (book?.epubUrl != null)
+                        _DownloadChip(key: const ValueKey('chip_epub'), label: 'EPUB', icon: Icons.book, color: accentColor, url: book!.epubUrl!),
+                      if (book?.pdfUrl != null)
+                        _DownloadChip(key: const ValueKey('chip_pdf'), label: 'PDF', icon: Icons.picture_as_pdf, color: accentColor, url: book!.pdfUrl!),
+                      if (book?.mobiUrl != null)
+                        _DownloadChip(key: const ValueKey('chip_mobi'), label: 'MOBI', icon: Icons.devices, color: accentColor, url: book!.mobiUrl!),
+                      if (book?.txtUrl != null)
+                        _DownloadChip(key: const ValueKey('chip_txt'), label: 'TXT', icon: Icons.text_snippet, color: accentColor, url: book!.txtUrl!),
                     ],
                   ),
                   const SizedBox(height: AppSpacing.md),
@@ -405,23 +410,28 @@ class _CoverHero extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Container(
-      height: 260,
+      height: 260.h(context),
       width: double.infinity,
       decoration: BoxDecoration(
         color: accentColor.withValues(alpha: 0.15),
       ),
       child: coverUrl != null && !isLoading
-          ? Image.network(
-              coverUrl!,
+          ? AppNetworkImage(
+              imageUrl: coverUrl!,
               fit: BoxFit.contain,
-              errorBuilder: (_, __, ___) => _placeholder(),
+              placeholder: _placeholder(context),
+              errorWidget: _placeholder(context),
             )
-          : _placeholder(),
+          : _placeholder(context),
     );
   }
 
-  Widget _placeholder() => Center(
-        child: Icon(Icons.menu_book_rounded, size: 80, color: accentColor.withValues(alpha: 0.4)),
+  Widget _placeholder(BuildContext context) => Center(
+        child: Icon(
+          Icons.menu_book_rounded,
+          size: 80.sp(context),
+          color: accentColor.withValues(alpha: 0.4),
+        ),
       );
 }
 
@@ -501,21 +511,21 @@ class _DownloadChip extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return OutlinedButton.icon(
-      onPressed: () => _launch(context),
-      icon: Icon(icon, size: 14),
-      label: Text(label),
-      style: OutlinedButton.styleFrom(
-        foregroundColor: color,
-        side: BorderSide(color: color.withValues(alpha: 0.4)),
-        padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
-        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(20)),
-        minimumSize: Size.zero,
-        tapTargetSize: MaterialTapTargetSize.shrinkWrap,
-        textStyle: const TextStyle(
-          fontSize: 12,
-          fontWeight: FontWeight.w700,
-          inherit: false,
+    return InkWell(
+      onTap: () => _launch(context),
+      child: Container(
+        padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 5),
+        decoration: BoxDecoration(
+          borderRadius: BorderRadius.circular(20),
+          border: Border.all(color: color.withValues(alpha: 0.4), width: 1),
+        ),
+        child: Row(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            Icon(icon, size: 13, color: color),
+            const SizedBox(width: 4),
+            Text(label, style: TextStyle(fontSize: 12, color: color, fontWeight: FontWeight.w700)),
+          ],
         ),
       ),
     );
@@ -555,9 +565,22 @@ class _IsbnRow extends StatelessWidget {
       padding: const EdgeInsets.only(bottom: 4),
       child: Row(
         children: [
-          Text('$label: ', style: TextStyle(fontSize: 11, fontWeight: FontWeight.w700, color: isDark ? AppColors.darkTextSecondary : AppColors.textSecondary)),
+          Text(
+            '$label: ',
+            style: TextStyle(
+              fontSize: 11,
+              fontWeight: FontWeight.w700,
+              color: isDark ? AppColors.darkTextSecondary : AppColors.textSecondary,
+            ),
+          ),
           Flexible(
-            child: Text(value, style: TextStyle(fontSize: 11, color: isDark ? AppColors.darkTextSecondary : AppColors.textSecondary)),
+            child: Text(
+              value,
+              style: TextStyle(
+                fontSize: 11,
+                color: isDark ? AppColors.darkTextSecondary : AppColors.textSecondary,
+              ),
+            ),
           ),
         ],
       ),

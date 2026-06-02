@@ -30,8 +30,8 @@ class Routes {
   /// Edit Profile form screen.
   static const String editProfile = '/edit-profile';
 
-  /// System settings and dark-mode toggling screen.
-  static const String settings = '/settings';
+
+
 
   /// Detailed reading view screen.
   static const String bookReader = '/book-reader';

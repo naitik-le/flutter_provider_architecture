@@ -2,13 +2,7 @@ import 'dart:io';
 
 import 'package:dio/dio.dart';
 import 'package:flutter_provider_architecture/core/errors/app_exception.dart'
-    show
-        AppException,
-        AuthException,
-        CacheException,
-        NetworkException,
-        ServerException,
-        ValidationException;
+    show AppException, AuthException, CacheException, NetworkException, ServerException, ValidationException;
 import 'package:flutter_provider_architecture/core/errors/failure.dart';
 
 /// Centralized error handler that maps exceptions to user-friendly failures.
@@ -53,13 +47,32 @@ class ErrorHandler {
         return const ServerFailure(message: 'Request was cancelled.');
 
       case DioExceptionType.badCertificate:
-        return const ServerFailure(
-          message: 'Invalid security certificate.',
+        return const NetworkFailure(
+          message: 'No internet connection (Secure connection failed).',
         );
 
       case DioExceptionType.unknown:
-        if (error.error is SocketException) {
-          return const NetworkFailure();
+        final errStr = error.error?.toString() ?? '';
+        final errMessage = error.message ?? '';
+        final errFull = error.toString();
+        final isTypeCastOrHtml = errStr.contains('subtype') ||
+            errStr.contains('type cast') ||
+            errMessage.contains('subtype') ||
+            errMessage.contains('type cast') ||
+            errFull.contains('subtype') ||
+            errFull.contains('type cast') ||
+            error.response?.data?.toString().contains('<html') == true ||
+            error.response?.data?.toString().contains('<HTML') == true;
+
+        if (error.error is SocketException || errStr.contains('HandshakeException') || errStr.contains('CERTIFICATE_VERIFY_FAILED')) {
+          return const NetworkFailure(
+            message: 'No internet connection (Secure connection failed).',
+          );
+        }
+        if (isTypeCastOrHtml) {
+          return const NetworkFailure(
+            message: 'No internet connection (Captive portal or intercepted connection).',
+          );
         }
         return UnknownFailure(message: error.message ?? 'Unknown error');
     }

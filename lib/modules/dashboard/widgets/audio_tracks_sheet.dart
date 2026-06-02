@@ -52,7 +52,7 @@ class _AudioTracksSheetState extends State<AudioTracksSheet> {
           Row(
             children: [
               Icon(Icons.headphones_rounded,
-                  color: widget.accentColor, size: 15),
+                  color: widget.accentColor, size: 15,),
               const SizedBox(width: 6),
               Expanded(
                 child: Text(
@@ -73,7 +73,7 @@ class _AudioTracksSheetState extends State<AudioTracksSheet> {
                   mainAxisSize: MainAxisSize.min,
                   children: [
                     Icon(Icons.timer_outlined,
-                        size: 11, color: widget.accentColor),
+                        size: 11, color: widget.accentColor,),
                     const SizedBox(width: 4),
                     Text(
                       widget.book.audioLength ?? '',
@@ -181,7 +181,7 @@ class _AudioTrackTileState extends State<_AudioTrackTile> {
       if (!success) {
         ScaffoldMessenger.of(context).showSnackBar(
           SnackBar(
-              content: Text('Could not download chapter ${widget.index + 1}')),
+              content: Text('Could not download chapter ${widget.index + 1}'),),
         );
       } else {
         ScaffoldMessenger.of(context).showSnackBar(
@@ -189,7 +189,7 @@ class _AudioTrackTileState extends State<_AudioTrackTile> {
             content: Row(
               children: [
                 const Icon(Icons.download_done_rounded,
-                    color: AppColors.textOnPrimary, size: 16),
+                    color: AppColors.textOnPrimary, size: 16,),
                 const SizedBox(width: 8),
                 Text('Opening download for chapter ${widget.index + 1}'),
               ],
@@ -269,7 +269,7 @@ class _AudioTrackTileState extends State<_AudioTrackTile> {
                     Row(
                       children: [
                         Icon(Icons.mic_none_rounded,
-                            size: 11, color: widget.textSecondary),
+                            size: 11, color: widget.textSecondary,),
                         const SizedBox(width: 3),
                         Flexible(
                           child: Text(
@@ -290,7 +290,7 @@ class _AudioTrackTileState extends State<_AudioTrackTile> {
                     Row(
                       children: [
                         Icon(Icons.movie_creation_outlined,
-                            size: 11, color: widget.textSecondary),
+                            size: 11, color: widget.textSecondary,),
                         const SizedBox(width: 3),
                         Flexible(
                           child: Text(

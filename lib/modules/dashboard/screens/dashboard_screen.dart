@@ -1,11 +1,11 @@
-import 'package:cached_network_image/cached_network_image.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter_provider_architecture/widgets/display/app_network_image.dart';
 import 'package:flutter_provider_architecture/core/extensions/context_extensions.dart';
 import 'package:flutter_provider_architecture/core/theme/app_colors.dart';
 import 'package:flutter_provider_architecture/core/theme/app_radius.dart';
 import 'package:flutter_provider_architecture/core/theme/app_shadows.dart';
 import 'package:flutter_provider_architecture/core/theme/app_spacing.dart';
-import 'package:flutter_provider_architecture/modules/auth/provider/auth_provider.dart';
+
 import 'package:flutter_provider_architecture/modules/dashboard/provider/dashboard_provider.dart';
 import 'package:flutter_provider_architecture/routes/app_routes.dart';
 import 'package:flutter_provider_architecture/modules/dashboard/data/models/book_model.dart';
@@ -52,10 +52,7 @@ class _DashboardScreenState extends State<DashboardScreen> {
           IconButton(
             icon: const Icon(Icons.person_outline),
             onPressed: () => Navigator.pushNamed(context, Routes.profile),
-          ),
-          IconButton(
-            icon: const Icon(Icons.settings_outlined),
-            onPressed: () => Navigator.pushNamed(context, Routes.settings),
+            tooltip: 'Profile & Settings',
           ),
         ],
       ),
@@ -71,9 +68,9 @@ class _DashboardScreenState extends State<DashboardScreen> {
                     size: 48,
                     color: AppColors.error,
                   ),
-                  const SizedBox(height: AppSpacing.md),
+                  AppSpacing.vMd,
                   Text(dashboard.errorMessage ?? 'Error loading dashboard'),
-                  const SizedBox(height: AppSpacing.md),
+                  AppSpacing.vMd,
                   ElevatedButton(
                     onPressed: () => dashboard.fetchDashboard(),
                     child: const Text('Retry'),
@@ -90,98 +87,122 @@ class _DashboardScreenState extends State<DashboardScreen> {
               onRefresh: dashboard.refreshDashboard,
               child: SingleChildScrollView(
                 physics: const AlwaysScrollableScrollPhysics(),
-                padding: const EdgeInsets.all(AppSpacing.pagePaddingHorizontal),
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    // ── Welcome ──
-                    Text(
-                      'Hello, User! 👋',
-                      style: context.textTheme.headlineSmall?.copyWith(
-                        fontWeight: FontWeight.w700,
-                      ),
-                    ),
-                    const SizedBox(height: AppSpacing.xxs),
-                    Text(
-                      'Here\'s your overview for today',
-                      style: context.textTheme.bodyMedium?.copyWith(
-                        color: AppColors.textSecondary,
-                      ),
-                    ),
-                    const SizedBox(height: AppSpacing.lg),
-
-                    // ── Statistics Grid ──
-                    GridView.builder(
-                      shrinkWrap: true,
-                      physics: const NeverScrollableScrollPhysics(),
-                      gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(
-                        crossAxisCount: 2,
-                        crossAxisSpacing: AppSpacing.sm,
-                        mainAxisSpacing: AppSpacing.sm,
-                        childAspectRatio: 1.25,
-                      ),
-                      itemCount: dashboard.statistics.length,
-                      itemBuilder: (context, index) {
-                        final stat = dashboard.statistics[index];
-                        return _StatCard(
-                          title: stat['title'] as String,
-                          value: stat['value'] as String,
-                          growth: stat['growth'] as String,
-                          icon: stat['icon'] as IconData,
-                          color: stat['color'] as Color,
-                        );
-                      },
-                    ),
-                    const SizedBox(height: AppSpacing.sectionGap),
-
-                    // ── Recent Activity ──
-                    Text(
-                      'Featured Books (Live API)',
-                      style: context.textTheme.titleMedium?.copyWith(
-                        fontWeight: FontWeight.w600,
-                      ),
-                    ),
-                    const SizedBox(height: AppSpacing.sm),
-                    ...dashboard.recentActivities.map(
-                      (book) => _ActivityTile(
-                        title: book.title,
-                        subtitle: book.author,
-                        time: book.genre.isNotEmpty ? book.genre.split(',').first.trim() : '',
-                        icon: book.icon,
-                        avatar: book.simpleThumb,
-                        onTap: () => _showBookDetailsBottomSheet(book: book),
-                      ),
-                    ),
-                    const SizedBox(height: AppSpacing.xl),
-
-                    // ── Logout ──
-                    SizedBox(
-                      width: double.infinity,
-                      child: OutlinedButton.icon(
-                        onPressed: () async {
-                          await context.read<AuthProvider>().logout();
-                          if (context.mounted) {
-                            Navigator.pushNamedAndRemoveUntil(
-                              context,
-                              Routes.login,
-                              (route) => false,
-                            );
-                          }
-                        },
-                        icon: const Icon(Icons.logout, color: AppColors.error),
-                        label: const Text(
-                          'Logout',
-                          style: TextStyle(
-                            color: AppColors.error,
+                padding: AppSpacing.pagePaddingAll,
+                child: Center(
+                  child: ConstrainedBox(
+                    constraints: const BoxConstraints(maxWidth: 1024.0),
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        // ── Welcome ──
+                        Text(
+                          'Hello, User! 👋',
+                          style: context.textTheme.headlineSmall?.copyWith(
+                            fontWeight: FontWeight.w700,
                           ),
                         ),
-                        style: OutlinedButton.styleFrom(
-                          side: const BorderSide(color: AppColors.error),
+                        const CustomSizedBox.vXxs(),
+                        Text(
+                          'Here\'s your overview for today',
+                          style: context.textTheme.bodyMedium?.copyWith(
+                            color: AppColors.textSecondary,
+                          ),
                         ),
-                      ),
+                        const CustomSizedBox.vLg(),
+
+                        // ── Statistics Grid ──
+                        GridView.builder(
+                          shrinkWrap: true,
+                          physics: const NeverScrollableScrollPhysics(),
+                          gridDelegate: SliverGridDelegateWithFixedCrossAxisCount(
+                            crossAxisCount: context.responsive<int>(
+                              2,
+                              tablet: 3,
+                              desktop: 4,
+                            ),
+                            crossAxisSpacing: AppSpacing.sm,
+                            mainAxisSpacing: AppSpacing.sm,
+                            childAspectRatio: context.responsive<double>(
+                              1.25,
+                              tablet: 1.4,
+                              desktop: 1.6,
+                            ),
+                          ),
+                          itemCount: dashboard.statistics.length,
+                          itemBuilder: (context, index) {
+                            final stat = dashboard.statistics[index];
+                            return _StatCard(
+                              title: stat['title'] as String,
+                              value: stat['value'] as String,
+                              growth: stat['growth'] as String,
+                              icon: stat['icon'] as IconData,
+                              color: stat['color'] as Color,
+                            );
+                          },
+                        ),
+                        const CustomSizedBox.vSectionGap(),
+
+                        // ── Recent Activity ──
+                        Text(
+                          'Featured Books (Live API)',
+                          style: context.textTheme.titleMedium?.copyWith(
+                            fontWeight: FontWeight.w600,
+                          ),
+                        ),
+                        const CustomSizedBox.vSm(),
+                        if (context.isMobile)
+                          Column(
+                            children: dashboard.recentActivities
+                                .map(
+                                  (book) => _ActivityTile(
+                                    title: book.title,
+                                    subtitle: book.author,
+                                    time: book.genre.isNotEmpty ? book.genre.split(',').first.trim() : '',
+                                    icon: book.icon,
+                                    avatar: book.simpleThumb,
+                                    onTap: () => _showBookDetailsBottomSheet(book: book),
+                                    isGrid: false,
+                                  ),
+                                )
+                                .toList(),
+                          )
+                        else
+                          GridView.builder(
+                            shrinkWrap: true,
+                            physics: const NeverScrollableScrollPhysics(),
+                            gridDelegate: SliverGridDelegateWithFixedCrossAxisCount(
+                              crossAxisCount: context.responsive<int>(
+                                2,
+                                tablet: 3,
+                                desktop: 4,
+                              ),
+                              crossAxisSpacing: AppSpacing.md,
+                              mainAxisSpacing: AppSpacing.md,
+                              childAspectRatio: context.responsive<double>(
+                                0.7,
+                                tablet: 0.7,
+                                desktop: 0.75,
+                              ),
+                            ),
+                            itemCount: dashboard.recentActivities.length,
+                            itemBuilder: (context, index) {
+                              final book = dashboard.recentActivities[index];
+                              return _ActivityTile(
+                                title: book.title,
+                                subtitle: book.author,
+                                time: book.genre.isNotEmpty ? book.genre.split(',').first.trim() : '',
+                                icon: book.icon,
+                                avatar: book.simpleThumb,
+                                onTap: () => _showBookDetailsBottomSheet(book: book),
+                                isGrid: true,
+                              );
+                            },
+                          ),
+
+                        const CustomSizedBox.vXl(),
+                      ],
                     ),
-                    const SizedBox(height: AppSpacing.xl),
-                  ],
+                  ),
                 ),
               ),
             ),
@@ -212,7 +233,7 @@ class _StatCard extends StatelessWidget {
     final isDark = Theme.of(context).brightness == Brightness.dark;
 
     return Container(
-      padding: const EdgeInsets.all(AppSpacing.md),
+      padding: AppSpacing.allMd,
       decoration: BoxDecoration(
         color: isDark ? AppColors.darkCardBackground : Colors.white,
         borderRadius: AppRadius.borderRadiusMd,
@@ -229,7 +250,7 @@ class _StatCard extends StatelessWidget {
             mainAxisAlignment: MainAxisAlignment.spaceBetween,
             children: [
               Container(
-                padding: const EdgeInsets.all(8),
+                padding: AppSpacing.allXs,
                 decoration: BoxDecoration(
                   color: color.withOpacity(0.1),
                   borderRadius: AppRadius.borderRadiusSm,
@@ -237,7 +258,10 @@ class _StatCard extends StatelessWidget {
                 child: Icon(icon, color: color, size: 20),
               ),
               Container(
-                padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
+                padding: const EdgeInsets.symmetric(
+                  horizontal: AppSpacing.xs,
+                  vertical: AppSpacing.xxs,
+                ),
                 decoration: BoxDecoration(
                   color: AppColors.successLight,
                   borderRadius: AppRadius.borderRadiusCircular,
@@ -288,6 +312,7 @@ class _ActivityTile extends StatelessWidget {
     required this.icon,
     this.avatar,
     this.onTap,
+    this.isGrid = false,
   });
 
   final String title;
@@ -296,10 +321,126 @@ class _ActivityTile extends StatelessWidget {
   final IconData icon;
   final String? avatar;
   final VoidCallback? onTap;
+  final bool isGrid;
 
   @override
   Widget build(BuildContext context) {
     final isDark = Theme.of(context).brightness == Brightness.dark;
+
+    if (isGrid) {
+      return Container(
+        decoration: BoxDecoration(
+          color: isDark ? AppColors.darkCardBackground : AppColors.cardBackground,
+          borderRadius: BorderRadius.circular(16),
+          border: Border.all(
+            color: isDark ? AppColors.darkBorder.withValues(alpha: 0.5) : AppColors.borderLight,
+            width: 1,
+          ),
+          boxShadow: const [
+            BoxShadow(
+              color: AppColors.shadow,
+              blurRadius: 8,
+              offset: Offset(0, 4),
+            ),
+          ],
+        ),
+        child: Material(
+          color: Colors.transparent,
+          child: InkWell(
+            onTap: onTap,
+            borderRadius: BorderRadius.circular(16),
+            child: Padding(
+              padding: AppSpacing.allMd,
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                children: [
+                  // ── Book Cover Image (Large Height in Grid) ──
+                  Expanded(
+                    child: Container(
+                      decoration: BoxDecoration(
+                        borderRadius: BorderRadius.circular(12),
+                        boxShadow: const [
+                          BoxShadow(
+                            color: AppColors.shadow,
+                            blurRadius: 6,
+                            offset: Offset(0, 3),
+                          ),
+                        ],
+                        border: Border.all(
+                          color: isDark ? AppColors.darkBorder : AppColors.border,
+                        ),
+                      ),
+                      child: ClipRRect(
+                        borderRadius: BorderRadius.circular(12),
+                        child: avatar != null && avatar!.isNotEmpty
+                            ? AppNetworkImage(
+                                imageUrl: avatar!,
+                                fit: BoxFit.cover,
+                              )
+                            : Container(
+                                color: isDark ? AppColors.darkSurface : AppColors.primaryContainer,
+                                child: Icon(
+                                  icon,
+                                  color: isDark ? AppColors.darkTextSecondary : AppColors.primary,
+                                  size: 32.sp(context),
+                                ),
+                              ),
+                      ),
+                    ),
+                  ),
+                  const SizedBox(height: AppSpacing.md),
+
+                  // ── Metadata & Details below the cover ──
+                  Text(
+                    title,
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                    style: context.textTheme.titleMedium?.copyWith(
+                      color: isDark ? AppColors.darkTextPrimary : AppColors.textPrimary,
+                      fontWeight: FontWeight.bold,
+                    ),
+                  ),
+                  const SizedBox(height: AppSpacing.xxs),
+                  Text(
+                    subtitle,
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                    style: context.textTheme.bodySmall?.copyWith(
+                      color: isDark ? AppColors.darkTextSecondary : AppColors.textSecondary,
+                      fontWeight: FontWeight.w500,
+                    ),
+                  ),
+                  if (time.isNotEmpty) ...[
+                    const SizedBox(height: AppSpacing.xs),
+                    Align(
+                      alignment: Alignment.centerLeft,
+                      child: Container(
+                        padding: const EdgeInsets.symmetric(
+                          horizontal: 8,
+                          vertical: 4,
+                        ),
+                        decoration: BoxDecoration(
+                          color: isDark ? AppColors.darkPrimaryContainer.withValues(alpha: 0.3) : AppColors.primaryContainer.withValues(alpha: 0.6),
+                          borderRadius: BorderRadius.circular(20),
+                        ),
+                        child: Text(
+                          time,
+                          style: context.textTheme.labelSmall?.copyWith(
+                            color: isDark ? AppColors.darkPrimary : AppColors.primary,
+                            fontWeight: FontWeight.bold,
+                            fontSize: 10,
+                          ),
+                        ),
+                      ),
+                    ),
+                  ],
+                ],
+              ),
+            ),
+          ),
+        ),
+      );
+    }
 
     return Container(
       margin: const EdgeInsets.only(bottom: AppSpacing.sm),
@@ -307,7 +448,7 @@ class _ActivityTile extends StatelessWidget {
         color: isDark ? AppColors.darkCardBackground : AppColors.cardBackground,
         borderRadius: BorderRadius.circular(16),
         border: Border.all(
-          color: isDark ? AppColors.darkBorder.withOpacity(0.5) : AppColors.borderLight,
+          color: isDark ? AppColors.darkBorder.withValues(alpha: 0.5) : AppColors.borderLight,
           width: 1,
         ),
         boxShadow: const [
@@ -324,7 +465,7 @@ class _ActivityTile extends StatelessWidget {
           onTap: onTap,
           borderRadius: BorderRadius.circular(16),
           child: Padding(
-            padding: const EdgeInsets.all(AppSpacing.md),
+            padding: AppSpacing.allMd,
             child: Row(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
@@ -346,14 +487,14 @@ class _ActivityTile extends StatelessWidget {
                     ),
                     child: ClipRRect(
                       borderRadius: BorderRadius.circular(8),
-                      child: CachedNetworkImage(
+                      child: AppNetworkImage(
                         imageUrl: avatar!,
-                        width: 52,
-                        height: 76,
+                        width: 52.w(context),
+                        height: 76.h(context),
                         fit: BoxFit.cover,
-                        placeholder: (context, url) => Container(
-                          width: 52,
-                          height: 76,
+                        placeholder: Container(
+                          width: 52.w(context),
+                          height: 76.h(context),
                           color: isDark ? AppColors.darkSurface : AppColors.primaryContainer,
                           child: const Center(
                             child: SizedBox(
@@ -368,14 +509,14 @@ class _ActivityTile extends StatelessWidget {
                             ),
                           ),
                         ),
-                        errorWidget: (context, url, error) => Container(
-                          width: 52,
-                          height: 76,
+                        errorWidget: Container(
+                          width: 52.w(context),
+                          height: 76.h(context),
                           color: isDark ? AppColors.darkSurface : AppColors.primaryContainer,
                           child: Icon(
                             Icons.book,
                             color: isDark ? AppColors.darkTextSecondary : AppColors.primary,
-                            size: 24,
+                            size: 24.sp(context),
                           ),
                         ),
                       ),
@@ -395,10 +536,10 @@ class _ActivityTile extends StatelessWidget {
                     child: Icon(
                       icon,
                       color: isDark ? AppColors.darkTextSecondary : AppColors.primary,
-                      size: 24,
+                      size: 24.sp(context),
                     ),
                   ),
-                const SizedBox(width: AppSpacing.md),
+                AppSpacing.hMd,
 
                 // ── Book Title & Metadata Column ──
                 Expanded(
@@ -415,7 +556,7 @@ class _ActivityTile extends StatelessWidget {
                           height: 1.25,
                         ),
                       ),
-                      const SizedBox(height: 4),
+                      AppSpacing.vXxs,
                       Text(
                         subtitle,
                         maxLines: 1,
@@ -426,11 +567,14 @@ class _ActivityTile extends StatelessWidget {
                         ),
                       ),
                       if (time.isNotEmpty) ...[
-                        const SizedBox(height: 8),
+                        AppSpacing.vXs,
                         Container(
-                          padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
+                          padding: const EdgeInsets.symmetric(
+                            horizontal: 10,
+                            vertical: 4,
+                          ),
                           decoration: BoxDecoration(
-                            color: isDark ? AppColors.darkPrimaryContainer.withOpacity(0.3) : AppColors.primaryContainer.withOpacity(0.6),
+                            color: isDark ? AppColors.darkPrimaryContainer.withValues(alpha: 0.3) : AppColors.primaryContainer.withValues(alpha: 0.6),
                             borderRadius: BorderRadius.circular(20),
                           ),
                           child: Text(
@@ -573,7 +717,7 @@ class _BookDetailsSheetState extends State<_BookDetailsSheet> with SingleTickerP
                     ),
                   ),
                 ),
-                const SizedBox(height: AppSpacing.lg),
+                AppSpacing.vLg,
                 ScaleTransition(
                   scale: _scaleAnimation,
                   child: FadeTransition(
@@ -588,10 +732,10 @@ class _BookDetailsSheetState extends State<_BookDetailsSheet> with SingleTickerP
                       child: ClipRRect(
                         borderRadius: AppRadius.borderRadiusMd,
                         child: widget.book.simpleThumb != null && widget.book.simpleThumb!.isNotEmpty
-                            ? CachedNetworkImage(
+                            ? AppNetworkImage(
                                 imageUrl: widget.book.simpleThumb!,
                                 fit: BoxFit.cover,
-                                placeholder: (context, url) => Container(
+                                placeholder: Container(
                                   color: AppColors.primaryContainer,
                                   child: const Center(
                                     child: CircularProgressIndicator(
@@ -599,7 +743,7 @@ class _BookDetailsSheetState extends State<_BookDetailsSheet> with SingleTickerP
                                     ),
                                   ),
                                 ),
-                                errorWidget: (context, url, error) => Container(
+                                errorWidget: Container(
                                   color: AppColors.primaryContainer,
                                   child: const Icon(
                                     Icons.book,
@@ -620,7 +764,7 @@ class _BookDetailsSheetState extends State<_BookDetailsSheet> with SingleTickerP
                     ),
                   ),
                 ),
-                const SizedBox(height: AppSpacing.lg),
+                AppSpacing.vLg,
                 SlideTransition(
                   position: _slideAnimation,
                   child: FadeTransition(
@@ -635,7 +779,7 @@ class _BookDetailsSheetState extends State<_BookDetailsSheet> with SingleTickerP
                             height: 1.2,
                           ),
                         ),
-                        const SizedBox(height: AppSpacing.xs),
+                        AppSpacing.vXs,
                         Text(
                           widget.book.author,
                           style: context.textTheme.titleMedium?.copyWith(
@@ -643,7 +787,7 @@ class _BookDetailsSheetState extends State<_BookDetailsSheet> with SingleTickerP
                             fontWeight: FontWeight.w600,
                           ),
                         ),
-                        const SizedBox(height: AppSpacing.md),
+                        AppSpacing.vMd,
                         Container(
                           padding: const EdgeInsets.symmetric(
                             horizontal: AppSpacing.md,
@@ -663,7 +807,7 @@ class _BookDetailsSheetState extends State<_BookDetailsSheet> with SingleTickerP
                             ),
                           ),
                         ),
-                        const SizedBox(height: AppSpacing.lg),
+                        AppSpacing.vLg,
                         Text(
                           'This classic masterpiece takes you on an unforgettable journey. Experience the rich narratives, cultural themes, and timeless style of one of literature\'s most celebrated authors, brought to you live through our Clean Architecture framework.',
                           textAlign: TextAlign.center,
@@ -672,7 +816,7 @@ class _BookDetailsSheetState extends State<_BookDetailsSheet> with SingleTickerP
                             height: 1.4,
                           ),
                         ),
-                        const SizedBox(height: AppSpacing.xl),
+                        AppSpacing.vXl,
                         SizedBox(
                           width: double.infinity,
                           height: 50,

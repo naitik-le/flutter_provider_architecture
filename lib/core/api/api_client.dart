@@ -1,5 +1,7 @@
 import 'dart:io';
 import 'package:dio/dio.dart';
+import 'package:dio/io.dart';
+import 'package:flutter/foundation.dart' show kIsWeb;
 import 'package:flutter_provider_architecture/core/api/interceptors/auth_interceptor.dart';
 import 'package:flutter_provider_architecture/core/api/interceptors/connectivity_interceptor.dart';
 import 'package:flutter_provider_architecture/core/api/interceptors/retry_interceptor.dart';
@@ -32,15 +34,25 @@ class ApiClient {
       baseUrl: AppConfig.instance.baseUrl,
       connectTimeout: AppConstants.connectionTimeout,
       receiveTimeout: AppConstants.receiveTimeout,
-      sendTimeout: AppConstants.sendTimeout,
+      sendTimeout: kIsWeb ? null : AppConstants.sendTimeout,
       headers: {
-        HttpHeaders.acceptHeader: 'application/json',
-        HttpHeaders.contentTypeHeader: 'application/json',
-        'X-Platform': Platform.isAndroid ? 'android' : 'ios',
-        'x-api-key': AppConfig.instance.apiKey,
+        'Accept': 'application/json',
+        'Content-Type': 'application/json',
       },
       validateStatus: (status) => status != null && status < 500,
     );
+
+    // Bypass certificate validation in dev/staging environments for self-signed or proxy certificates
+    if (!kIsWeb && !AppConfig.instance.isProd) {
+      if (_dio.httpClientAdapter is IOHttpClientAdapter) {
+        (_dio.httpClientAdapter as IOHttpClientAdapter).createHttpClient = () {
+          final client = HttpClient();
+          client.badCertificateCallback =
+              (X509Certificate cert, String host, int port) => true;
+          return client;
+        };
+      }
+    }
 
     // Order matters: connectivity → auth → retry → logging
     _dio.interceptors.addAll([
